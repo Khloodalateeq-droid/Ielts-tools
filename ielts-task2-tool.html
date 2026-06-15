@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أداة اضمن درجتك - IELTS Task 2</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --teal: #2B8C8A; --teal-light: #EAF4F4; --orange: #D4713A;
+            --dark: #1A1A1A; --grey-bg: #F2F3F5; --grey-mid: #E4E6EA;
+            --grey-text: #888; --white: #FFFFFF;
+            --badge-bg: #ECEEF0; --badge-border: #D0D4D8;
+            --radius-card: 18px; --radius-btn: 24px;
+        }
+        body { font-family: 'IBM Plex Sans Arabic', sans-serif; background: var(--grey-bg); min-height: 100vh; display: flex; justify-content: center; padding: 12px; }
+        .phone { width: 100%; max-width: 420px; background: var(--white); border-radius: 28px; box-shadow: 0 8px 32px rgba(0,0,0,0.10); padding: 20px 18px 24px; display: flex; flex-direction: column; gap: 14px; }
+
+        /* HEADER */
+        .header { display: flex; align-items: center; justify-content: space-between; }
+        .header-logo { width: 42px; height: 42px; background: var(--dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 1rem; font-weight: 700; }
+        .header-center { text-align: center; flex: 1; }
+        .header-center h1 { font-size: 0.95rem; font-weight: 700; }
+        .header-center p { font-size: 0.63rem; color: var(--grey-text); margin-top: 2px; }
+        .btn-progress-toggle { background: var(--teal-light); border: none; border-radius: 12px; padding: 7px 12px; font-size: 0.72rem; font-family: 'IBM Plex Sans Arabic', sans-serif; font-weight: 600; color: var(--teal); cursor: pointer; }
+
+        /* PROGRESS PANEL */
+        .progress-panel { background: var(--grey-bg); border-radius: var(--radius-card); padding: 14px; display: none; flex-direction: column; gap: 10px; }
+        .progress-panel.open { display: flex; }
+        .progress-title { font-size: 0.8rem; font-weight: 700; color: var(--dark); }
+        .progress-bar-wrap { background: #ddd; border-radius: 20px; height: 10px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: var(--teal); border-radius: 20px; transition: width 0.4s; }
+        .progress-stats { display: flex; gap: 8px; flex-wrap: wrap; }
+        .stat-pill { background: var(--white); border: 1.5px solid var(--grey-mid); border-radius: 20px; padding: 5px 12px; font-size: 0.7rem; font-weight: 700; color: var(--dark); }
+        .stat-pill span { color: var(--teal); }
+        .progress-history { max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+        .history-item { background: var(--white); border-radius: 12px; padding: 8px 12px; font-size: 0.72rem; color: #444; border-right: 3px solid var(--teal); }
+        .history-item .hi-date { font-size: 0.62rem; color: var(--grey-text); }
+        .btn-clear-history { background: none; border: 1px solid #ddd; border-radius: 10px; padding: 5px 12px; font-size: 0.68rem; font-family: 'IBM Plex Sans Arabic', sans-serif; color: #999; cursor: pointer; align-self: flex-end; }
+
+        /* TYPE SELECTOR */
+        .type-select-wrap select { width: 100%; padding: 11px 14px; font-size: 0.78rem; font-family: 'IBM Plex Sans Arabic', sans-serif; font-weight: 600; border: 1.5px solid var(--grey-mid); border-radius: 14px; background: var(--white); color: var(--dark); outline: none; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: left 14px center; }
+
+        /* QUESTION CARD */
+        .question-card { background: var(--teal-light); border-radius: var(--radius-card); padding: 14px 16px; border-right: 4px solid var(--teal); }
+        .question-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .q-type-badge { font-size: 0.68rem; font-weight: 700; background: var(--white); color: var(--teal); padding: 3px 10px; border-radius: 20px; }
+        .q-num { font-size: 0.65rem; color: var(--grey-text); font-weight: 600; }
+        .question-text { font-size: 0.82rem; line-height: 1.55; color: #222; font-family: Arial, sans-serif; font-weight: 600; direction: ltr; text-align: left; }
+        .done-badge { display: inline-block; background: #d4edda; color: #1a7a3a; font-size: 0.65rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; margin-right: 6px; }
+
+        /* TABS */
+        .tabs { display: flex; background: var(--grey-bg); border-radius: 14px; padding: 3px; }
+        .tab { flex: 1; text-align: center; padding: 9px 4px; font-size: 0.73rem; font-weight: 600; cursor: pointer; border-radius: 11px; color: var(--grey-text); transition: all 0.18s; white-space: nowrap; }
+        .tab.active { background: var(--white); color: var(--dark); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+
+        /* ESSAY BLOCKS */
+        .blocks-wrapper { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+        .essay-block { display: flex; border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--grey-mid); background: var(--white); }
+        .block-label { width: 34px; min-width: 34px; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; text-orientation: mixed; transform: rotate(180deg); font-size: 0.72rem; font-weight: 700; color: white; letter-spacing: 0.03em; }
+        .lbl-intro { background: var(--teal); }
+        .lbl-body1, .lbl-body2 { background: var(--orange); }
+        .lbl-conc { background: var(--dark); }
+        .block-body { flex: 1; padding: 14px 14px 14px 10px; font-size: 0.82rem; line-height: 1.7; color: #333; font-family: Arial, sans-serif; direction: ltr; text-align: left; }
+        .tag-badge { display: inline-block; background: var(--badge-bg); border: 1px dashed var(--badge-border); color: #333; font-family: 'IBM Plex Sans Arabic', sans-serif; font-size: 0.68rem; font-weight: 600; padding: 2px 8px; border-radius: 8px; direction: rtl; margin: 2px 1px; }
+        .solved-span { display: inline; color: var(--teal); font-weight: 700; background: var(--teal-light); padding: 1px 5px; border-radius: 5px; border-bottom: 2px solid var(--teal); }
+        .block-body input[type="text"] { border: none; border-bottom: 1.5px solid var(--grey-mid); background: #FAFAFA; padding: 3px 6px; font-size: 0.8rem; font-family: Arial, sans-serif; outline: none; border-radius: 4px; width: clamp(80px, 28vw, 160px); transition: border-color 0.15s; }
+        .block-body input[type="text"]:focus { border-bottom: 2px solid var(--teal); background: var(--white); }
+
+        /* WORD COUNTER */
+        .word-counter { text-align: right; font-size: 0.73rem; font-weight: 600; color: var(--grey-text); display: none; }
+        .word-counter span { color: var(--teal); }
+
+        /* AI FEEDBACK */
+        .ai-feedback-box { background: #FAFCFF; border: 1.5px solid #D0E8E8; border-radius: var(--radius-card); padding: 14px; display: none; font-size: 0.8rem; line-height: 1.65; color: #333; direction: rtl; text-align: right; }
+        .ai-feedback-box h4 { font-size: 0.82rem; font-weight: 700; color: var(--teal); margin-bottom: 8px; }
+
+        /* BUTTONS */
+        .footer { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-top: 10px; }
+        .btn-primary { width: 100%; padding: 14px; background: #FFCC00; color: var(--dark); border: none; border-radius: var(--radius-btn); font-size: 0.85rem; font-weight: 700; font-family: 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-ai { width: 100%; padding: 13px; background: var(--teal); color: white; border: none; border-radius: var(--radius-btn); font-size: 0.82rem; font-weight: 700; font-family: 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-ai:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-ghost { width: 100%; padding: 12px; background: var(--white); color: #555; border: 1.5px solid var(--grey-mid); border-radius: var(--radius-btn); font-size: 0.8rem; font-weight: 600; font-family: 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+        /* TOAST */
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: var(--dark); color: white; padding: 10px 22px; border-radius: 24px; font-size: 0.78rem; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.25s; font-family: 'IBM Plex Sans Arabic', sans-serif; z-index: 999; }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+<div class="phone">
+
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-logo">د</div>
+        <div class="header-center">
+            <h1>أداة اضمن درجتك</h1>
+            <p>في الكتابة والمحادثة · ايلتس · توفل</p>
+        </div>
+        <button class="btn-progress-toggle" onclick="toggleProgress()">📊 تقدمي</button>
+    </div>
+
+    <!-- PROGRESS PANEL -->
+    <div class="progress-panel" id="progress-panel">
+        <div class="progress-title">رحلتك نحو Band 7</div>
+        <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="prog-bar" style="width:0%"></div>
+        </div>
+        <div class="progress-stats">
+            <div class="stat-pill">كتبتِ: <span id="stat-done">0</span> / 50</div>
+            <div class="stat-pill">متوسط الدرجة: <span id="stat-avg">—</span></div>
+            <div class="stat-pill">هذا الأسبوع: <span id="stat-week">0</span></div>
+        </div>
+        <div class="progress-history" id="progress-history"></div>
+        <button class="btn-clear-history" onclick="clearHistory()">مسح السجل</button>
+    </div>
+
+    <!-- TYPE SELECTOR -->
+    <div class="type-select-wrap">
+        <select id="type-select" onchange="changeType()">
+            <option value="Type1">١. طرف ورأي — Agree / Disagree</option>
+            <option value="Type2">٢. طرفين ورأي — Both Views</option>
+            <option value="Type3">٣. سلبيات وإيجابيات — Adv / Disadv</option>
+            <option value="Type4">٤. مناقشة جزئين — Two-Part Question</option>
+            <option value="Type5">٥. أسباب وحلول — Causes & Solutions</option>
+        </select>
+    </div>
+
+    <!-- QUESTION CARD -->
+    <div class="question-card">
+        <div class="question-meta">
+            <span class="q-type-badge" id="q-badge">تحميل...</span>
+            <span class="q-num" id="q-num">سؤال ١</span>
+        </div>
+        <div class="question-text" id="q-text">Loading...</div>
+        <div id="done-indicator" style="margin-top:6px;"></div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+        <div class="tab active" id="tab-template" onclick="switchTab('template')">القالب</div>
+        <div class="tab" id="tab-solved"   onclick="switchTab('solved')">سؤال محلول</div>
+        <div class="tab" id="tab-practice" onclick="switchTab('practice')">طبّق بنفسك</div>
+    </div>
+
+    <!-- WORD COUNTER -->
+    <div class="word-counter" id="word-counter">
+        الكلمات المقدّرة: <span id="word-count">0</span> / 250
+    </div>
+
+    <!-- ESSAY BLOCKS -->
+    <div class="blocks-wrapper" id="blocks-wrapper"></div>
+
+    <!-- AI FEEDBACK -->
+    <div class="ai-feedback-box" id="ai-feedback-box"></div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <button class="btn-ai" id="btn-ai" onclick="getAIFeedback()" style="display:none;">
+            <i class="fa-solid fa-robot"></i> تقييم مقالتي بالذكاء الاصطناعي
+        </button>
+        <button class="btn-primary" onclick="copyEssay()">
+            <i class="fa-regular fa-copy"></i> نسخ المقال كاملاً
+        </button>
+        <button class="btn-ghost" onclick="loadRandom()">
+            <i class="fa-solid fa-arrows-rotate"></i> سؤال آخر عشوائي
+        </button>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// DATA - 50 QUESTIONS (10 per type)
+// ══════════════════════════════════════════════════════
+const DATA = {
+Type1: [
+  { q: "Governments should spend more money on public transport than on building new roads. Do you agree or disagree?", solved: { intro: ["state infrastructure funding","expanding road networks is the ultimate solution for traffic","subsidizing public transit yields greater long-term benefits"], b1: ["mass transit reduces city congestion","one train replaces hundreds of cars","it lowers environmental pollution","cities with metros see 30% less smog"], b2: ["maintaining roads is still vital","freight trucks rely completely on highways","it supports the movement of goods","disabled logistics paralyze local markets"], conclusion: ["prioritizing eco-friendly public trains is the smarter choice"] }},
+  { q: "Some people think that success in life depends on hard work and determination. To what extent do you agree or disagree?", solved: { intro: ["the formula for achieving personal success","relentless effort is the sole driver of accomplishments","external factors like socio-economic background play a massive role"], b1: ["grit overcomes lack of initial privilege","individuals build empires from scratch","it fosters resilience during failures","iconic entrepreneurs started with zero funding"], b2: ["nepotism and luck cannot be ignored","wealthy inheritance grants immediate access to premium networks","it accelerates career progress unfairly","unearned capital guarantees elite business placement"], conclusion: ["while hard work lays the foundation, opportunity determines the scale"] }},
+  { q: "International travel makes people prejudiced rather than open-minded. Do you agree or disagree?", solved: { intro: ["global tourism and cross-border interactions","traveling abroad reinforces negative cultural stereotypes","it breaks down cultural barriers and enhances global understanding"], b1: ["superficial interactions cause misunderstandings","tourists often stay inside luxury insulated resorts","they rarely blend with the actual citizens","visitors in certain regions complain about local hygiene without understanding the culture"], b2: ["firsthand exposure defeats media bias","travelers witness the true hospitality of diverse communities","it cultivates deep empathy and tolerance","backpackers in local homestays report high global open-mindedness"], conclusion: ["traveling inherently broadens minds and builds strong cross-cultural empathy"] }},
+  { q: "With the rise of digital books, traditional libraries are no longer necessary. To what extent do you agree or disagree?", solved: { intro: ["the evolution of reading platforms in the digital era","online libraries make physical book repositories redundant","traditional libraries serve as essential social hubs and academic sanctuaries"], b1: ["e-books offer unmatched convenience and accessibility","thousands of texts can be stored on a single tablet","it reduces printing and environmental distribution costs","academic research portals allow instant global downloads"], b2: ["physical spaces protect digital-deprived communities","libraries offer reliable internet and free studying desks","it preserves rare historical manuscripts from corruption","low-income students depend on local libraries for quiet study"], conclusion: ["digital texts are convenient, but physical libraries remain indispensable social pillars"] }},
+  { q: "Every individual should be responsible for their own health, not the government. Do you agree or disagree?", solved: { intro: ["the financing and management of public healthcare","citizens should bear their own medical costs and lifestyle choices","state-funded healthcare is a fundamental human right"], b1: ["personal lifestyle choices dictate wellness outcomes","unhealthy diets and smoking are purely individual decisions","it prevents the exploitation of state taxpayers","charging premium taxes on smokers reduces irresponsible health behavior"], b2: ["chronic conditions hit people unpredictably","expensive cancer treatments can bankrupt average hard-working families","it maintains a productive and healthy workforce nationwide","countries with universal healthcare show higher national life expectancy rates"], conclusion: ["personal responsibility matters, but the state must guarantee a comprehensive medical safety net"] }},
+  { q: "Wealthy nations should share their resources with poorer countries. To what extent do you agree or disagree?", solved: { intro: ["the global distribution of economic resources and wealth","developed countries must transfer funds and technology to struggling nations","charity from rich states creates dangerous dependency cycles"], b1: ["foreign aid eliminates extreme hunger and prevents mass mortality","international medical supplies saved millions in sub-Saharan Africa","it builds goodwill and long-term diplomatic partnerships","donated infrastructure accelerates economic growth in recipient states"], b2: ["aid undermines the motivation for self-sufficient development","corrupt governments misuse donated funds and block true reform","it artificially inflates local economies and damages domestic industries","millions in aid to specific nations was reportedly stolen by officials"], conclusion: ["conditional and monitored aid programs are the most ethical and effective approach"] }},
+  { q: "Celebrities earn too much money compared to other professionals like doctors and teachers. Do you agree or disagree?", solved: { intro: ["the vast income inequality between entertainment and public service sectors","entertainment figures receive salaries completely disproportionate to their social value","market demand and entertainment economics naturally justify these high earnings"], b1: ["doctors literally save human lives yet earn a fraction of celebrity salaries","teachers shape the intellectual future of entire generations for modest pay","it signals deeply flawed social priorities and misaligned public values","frontline healthcare workers during pandemics were paid far less than musicians"], b2: ["celebrities generate billions in economic activity through multiple industries","their global reach creates massive advertising and tourism revenue","it reflects free market supply and demand dynamics naturally","popular athletes generate billions in annual merchandise and media income"], conclusion: ["while market forces are real, society should reward essential professions more fairly"] }},
+  { q: "The internet has done more harm than good to society. Do you agree or disagree?", solved: { intro: ["the profound transformation of human society by digital technology","unlimited connectivity has created addiction, misinformation, and cybercrime","the internet has democratized access to information and transformed global commerce"], b1: ["social media addiction causes measurable anxiety and depression in youth","misinformation spreads at alarming speeds with devastating real-world consequences","it enables organized cyberbullying and targeted harassment campaigns","documented rises in teen mental health issues correlate with social media use"], b2: ["the internet connects billions to free education and economic opportunity","remote work and digital commerce became possible only through web infrastructure","it enables instant global communication during crises and emergencies","developing nations accessed global markets through e-commerce platforms"], conclusion: ["with responsible regulation, the internet's transformative benefits far outweigh its manageable risks"] }},
+  { q: "Capital punishment should be abolished in all countries. Do you agree or disagree?", solved: { intro: ["the ethical and legal debate surrounding state-sanctioned execution","the death penalty serves as a powerful deterrent against the most violent crimes","executing citizens violates fundamental human rights and risks irreversible injustice"], b1: ["extreme crimes demand proportional extreme consequences from society","it provides a sense of closure and justice to devastated victims' families","it permanently eliminates the threat of reoffending by dangerous criminals","communities with capital punishment report lower homicide statistics"], b2: ["innocent people have been wrongly executed before the truth emerged","state killing does not demonstrably reduce crime rates in practice","it is applied disproportionately against poor and marginalized communities","DNA evidence has exonerated hundreds of death row prisoners globally"], conclusion: ["the irreversible risk of executing innocent people makes abolition morally necessary"] }},
+  { q: "Children should be taught financial literacy in schools from an early age. Do you agree or disagree?", solved: { intro: ["the integration of money management education into formal school curricula","learning to budget and invest early creates financially responsible adults","financial education belongs in the family home rather than the classroom"], b1: ["understanding debt and savings prevents common financial mistakes in adulthood","early exposure to budgeting builds lifelong economic confidence and stability","it prepares youth for the complex financial decisions of independent life","students who took school finance courses reported higher savings rates"], b2: ["parents are best positioned to teach values around money and spending","standardized financial curricula may not reflect diverse cultural economic realities","it takes valuable teaching time away from core academic disciplines","family financial attitudes shaped by culture cannot be standardized easily"], conclusion: ["schools and families must collaborate to equip the next generation with essential money skills"] }}
+],
+Type2: [
+  { q: "Some people think that universities should provide knowledge related to jobs, while others think it should be for knowledge's sake. Discuss both views and give your opinion.", solved: { intro: ["the primary objective of higher education","tertiary institutions must prioritize career-ready training","universities ought to focus purely on academic enlightenment"], b1: ["employment preparation prevents post-graduation joblessness","industries require specific technical expertise immediately","it boosts national economic productivity","vocational curricula reduce youth unemployment rates"], b2: ["theoretical research drives scientific breakthroughs","abstract thinking builds critical problem-solving skills","it preserves cultural and historical philosophy","pure mathematics discovered quantum computing concepts"], conclusion: ["a balanced approach integrating technical skills with theoretical foundations is best"] }},
+  { q: "Some people believe that news media has a negative influence on society, while others think it keeps people informed. Discuss both views and give your opinion.", solved: { intro: ["the pervasive presence of journalism in daily life","the press acts as a source of mass anxiety and sensationalism","the media serves as a vital tool for civic awareness"], b1: ["sensational headlines exploit fear for profit","constant negative reports trigger depression and panic","it distorts public perception of global safety","crime reporting often exaggerates minor local incidents"], b2: ["investigative reporting holds powerful elites accountable","citizens learn about economic crises and global health updates","it coordinates emergency relief during natural disasters","live broadcasts during hurricanes save thousands of residents"], conclusion: ["while media commercialization causes bias, journalism remains essential for an informed public"] }},
+  { q: "Some think children should choose activities after school, while others argue structured lessons are essential. Discuss both views and give your opinion.", solved: { intro: ["the management of children's extracurricular schedules","youth should enjoy total freedom during their free time","organized classes are necessary for competitive future development"], b1: ["free play fosters genuine creativity and independent thinking","children discover their true natural passions without stress","it prevents academic burnout at an early stage","kids left to explore naturally build better peer socialization skills"], b2: ["structured guidance ensures disciplined skill acquisition","formal music or sports training builds emotional resilience","it keeps youngsters away from unproductive screen addictions","enrolling kids in chess clubs improves logical reasoning markedly"], conclusion: ["unstructured play is wonderful for early childhood, but structured guidance shapes professional maturity"] }},
+  { q: "Some believe wild animals should be protected in zoos, while others think it is cruel to keep them confined. Discuss both views and give your opinion.", solved: { intro: ["the ethics and utility of modern wildlife captivity","zoological parks play a critical role in species conservation","confinement causes severe physiological harm to wild creatures"], b1: ["controlled enclosures protect endangered animals from poachers","scientists can conduct vital reproductive research safely","it educates the public about ecological protection directly","captive breeding programs saved the Arabian Oryx from extinction"], b2: ["artificial cages isolate animals from natural behaviors","restricted environments induce high psychological stress and aggression","it prioritizes commercial entertainment over animal welfare","confined apex predators often exhibit repetitive pacing behaviors"], conclusion: ["zoos should transition exclusively into wildlife sanctuaries focused on rehabilitation"] }},
+  { q: "Some people think that old people should live in nursing homes, while others believe family care is better. Discuss both views and give your opinion.", solved: { intro: ["the care arrangements for aging family members","senior citizens benefit most from professional care facilities","elderly relatives should remain integrated within the domestic home"], b1: ["specialized centers offer round-the-clock medical supervision","trained nurses manage complex illnesses like advanced dementia","it relieves working adults from overwhelming care burdens","nursing homes have equipment to prevent dangerous physical falls"], b2: ["domestic environments offer deep emotional warmth and security","seniors maintain strong biological bonds with their grandchildren","it respects cultural traditions of familial gratitude","elderly adults living with family report lower rates of loneliness"], conclusion: ["nursing homes are essential for medical emergencies, but emotional care belongs at home"] }},
+  { q: "Some people think social media connects people, while others believe it increases loneliness. Discuss both views and give your opinion.", solved: { intro: ["the psychological impact of digital social platforms on human connection","online networks bridge geographical distances and maintain long-distance relationships","excessive social media use replaces meaningful real-world human interaction"], b1: ["platforms reconnect families and friends separated by migration and distance","digital communities provide vital support for isolated minority groups","it enables collaboration and professional networking across continents","expats maintain family bonds through daily video communication apps"], b2: ["curated highlight reels trigger social comparison and deep inadequacy","scrolling replaces face-to-face conversations that build genuine emotional bonds","it creates superficial connections lacking real depth and vulnerability","heavy users report higher levels of loneliness despite large follower counts"], conclusion: ["social media is a powerful connector when used intentionally to supplement real relationships"] }},
+  { q: "Some people believe the government should control what people eat, while others think individuals should decide. Discuss both views and give your opinion.", solved: { intro: ["the debate over state intervention in personal dietary choices","government regulation of food consumption protects public health and reduces costs","individuals must retain complete freedom over their own lifestyle and dietary habits"], b1: ["obesity-related illnesses cost national healthcare systems enormous sums annually","mandatory healthy eating programs reduce diabetes and cardiovascular disease rates","it protects vulnerable children from marketed junk food at schools","sugar taxes successfully reduced fizzy drink consumption in multiple countries"], b2: ["food choices are deeply personal and tied to cultural and religious identity","government overreach into private life sets a dangerous authoritarian precedent","it punishes responsible individuals for the poor choices of others","free markets and personal accountability are more effective than legislation"], conclusion: ["public health education and gentle taxation are preferable to heavy-handed food legislation"] }},
+  { q: "Some people think technology makes communication better, while others believe it has created barriers. Discuss both views and give your opinion.", solved: { intro: ["the transformation of human communication through digital technology","modern tools allow faster and more efficient information exchange globally","digital communication lacks the emotional depth of face-to-face human interaction"], b1: ["instant messaging allows real-time communication across any distance","video calls simulate physical presence for geographically separated loved ones","it enables rapid collaboration between international professional teams","global business deals now close within hours through digital communication tools"], b2: ["tone and emotion are frequently lost in text-based digital messages","smartphone dependence weakens active listening and empathy in conversations","it creates information overload that overwhelms and confuses recipients","misunderstandings in written messages have escalated workplace conflicts significantly"], conclusion: ["technology enhances communication efficiency but must be balanced with intentional in-person interaction"] }},
+  { q: "Some people think that private schools are better than public schools, while others disagree. Discuss both views and give your opinion.", solved: { intro: ["the ongoing debate about the quality of public versus private education","fee-paying institutions provide superior resources, teachers, and academic outcomes","access to quality education must be a universal right regardless of family income"], b1: ["private schools offer smaller class sizes enabling personalized academic attention","exclusive access to laboratories, arts facilities, and sports infrastructure","it attracts the most qualified and experienced educators with competitive salaries","elite private school graduates show consistently higher university admission rates"], b2: ["segregating education by wealth deepens dangerous social class divisions","underfunded public schools serve the vast majority of society's children","it deprives state schools of influential engaged parents and community voices","high-quality Nordic public schools consistently outperform private alternatives globally"], conclusion: ["investing in excellent public education benefits the entire society more equitably than private alternatives"] }},
+  { q: "Some believe that art and music should be compulsory in schools, while others say academic subjects are more important. Discuss both views and give your opinion.", solved: { intro: ["the allocation of curriculum time between creative and academic disciplines","creative arts education is essential for balanced cognitive and emotional development","limited school time should be dedicated to scientifically and economically critical subjects"], b1: ["music training improves mathematical reasoning and memory in children","visual arts develop spatial intelligence and innovative creative problem-solving","it nurtures emotional intelligence and self-expression in developing young minds","children who study music show stronger academic performance across disciplines"], b2: ["career markets increasingly demand STEM skills that arts cannot provide","limited timetable hours must be allocated to the most economically valuable subjects","it is inefficient to mandate arts for students with no natural creative inclination","university admissions and job markets prioritize mathematics and sciences heavily"], conclusion: ["arts education enriches human development and should remain a core compulsory component of schooling"] }}
+],
+Type3: [
+  { q: "In many countries, more and more people are choosing to live alone. Do the advantages of this trend outweigh the disadvantages?", solved: { intro: ["the growing global phenomenon of single-person households","living solo offers unparalleled independence","it fosters severe social isolation"], b1: ["individuals enjoy absolute autonomy over their schedules","personal freedom enhances psychological peace","it encourages self-reliance and financial maturity","independent adults manage budgets more efficiently"], b2: ["the cost of living increases significantly","single occupants pay full rent and utilities alone","it triggers profound feelings of loneliness","isolated individuals report higher anxiety rates"], conclusion: ["the freedom of solo living is beneficial, provided social ties are maintained"] }},
+  { q: "Today, huge numbers of people use online shopping to buy everyday products. Is this a positive or negative development?", solved: { intro: ["the rapid transformation of the retail marketplace","digital commerce delivers immense convenience and cost savings","e-commerce severely damages traditional local businesses"], b1: ["consumers order goods effortlessly from their homes","digital platforms allow instant price comparisons worldwide","it eliminates time spent commuting and waiting in queues","busy workers save hours by ordering groceries online"], b2: ["brick-and-mortar storefronts face widespread bankruptcy","local retail workers suffer massive job losses","it increases plastic packaging waste and courier emissions","delivery trucks exacerbate inner-city traffic congestion"], conclusion: ["the efficiency of online shopping is overwhelmingly positive, despite localized retail adjustments"] }},
+  { q: "International tourism has become a major industry. Do the benefits of international tourism outweigh its drawbacks?", solved: { intro: ["the exponential expansion of global leisure travel","tourism injects massive revenue into developing nations","unregulated travel causes environmental and cultural degradation"], b1: ["hospitality industries generate thousands of direct local jobs","foreign currencies strengthen national economic reserves","it funds the restoration of historic monuments","heritage sites receive preservation funds from ticket sales"], b2: ["popular destinations suffer from severe over-tourism","local housing prices become completely unaffordable for residents","it pollutes delicate natural ecosystems with plastic","pristine beaches suffer from massive commercial hotel pollution"], conclusion: ["economic prosperity generated by global visitors far outweighs the manageable ecological costs"] }},
+  { q: "Employees are now allowed to work from home instead of commuting to an office. Discuss advantages and disadvantages.", solved: { intro: ["the widespread transition toward remote employment models","telecommuting removes stressful daily commutes and builds flexibility","remote work degrades professional collaboration and boundary separation"], b1: ["workers save significant money on public transit and fuel","flexible schedules allow a superior work-life balance","it drops corporate overhead costs for office spaces","companies save millions on office utilities and rent"], b2: ["isolation weakens company corporate culture and teamwork","home distractions can drastically lower daily task productivity","the boundary between professional life and personal rest blurs","remote staff often work overtime due to constant digital connectivity"], conclusion: ["the massive savings in time and infrastructure make remote work a superior modern model"] }},
+  { q: "Many universities now offer distance learning courses via the internet. Do the advantages outweigh the disadvantages?", solved: { intro: ["the democratization of academic learning through web platforms","digital degrees offer flexible and highly affordable education","virtual classrooms lack essential hands-on training and peer interaction"], b1: ["students from developing nations access elite western curricula","individuals balance higher studies with full-time careers","it entirely removes expensive student accommodation costs","online learning formats cut university fees by half"], b2: ["practical disciplines like surgery cannot be taught virtually","the absence of physical networking weakens career opportunities","it requires immense individual self-discipline to complete tasks","virtual student dropout rates are statistically higher than physical ones"], conclusion: ["the unparalleled global accessibility of online degrees makes it a major positive step"] }},
+  { q: "Artificial intelligence is being used in more areas of society. Do the advantages of AI outweigh the disadvantages?", solved: { intro: ["the rapid integration of artificial intelligence across professional and daily life","AI dramatically increases efficiency and accuracy across medical, legal, and financial sectors","automated systems threaten mass unemployment and introduce dangerous ethical risks"], b1: ["AI diagnoses cancer from medical imaging faster and more accurately than specialists","automated systems work continuously without human fatigue or error","it dramatically reduces operational costs across industrial and service sectors","self-driving algorithms have reduced road accident rates in pilot test cities"], b2: ["millions of routine jobs will be permanently displaced by intelligent automation","algorithmic bias replicates and amplifies existing racial and gender discrimination","it concentrates enormous power in the hands of a small number of technology corporations","facial recognition AI has wrongly flagged innocent individuals in multiple documented cases"], conclusion: ["AI's transformative benefits can be harnessed responsibly through strong ethical regulation and retraining programs"] }},
+  { q: "Many children now spend more time indoors than previous generations. Is this a positive or negative development?", solved: { intro: ["the dramatic shift in how modern children spend their leisure time","indoor environments offer safety, educational technology, and creative digital tools","the decline of outdoor play causes serious physical health and developmental deficits"], b1: ["indoor spaces protect children from road traffic accidents and stranger danger","educational apps and interactive software accelerate literacy and numeracy development","it allows supervised learning activities that nurture specific academic strengths","children using educational platforms show faster progression in reading comprehension"], b2: ["reduced outdoor activity is directly linked to rising childhood obesity rates","absence of unstructured play stunts crucial social and emotional skill development","it limits children's connection with nature and environmental awareness","outdoor play builds immunity and physical coordination that screens cannot replace"], conclusion: ["the dominance of indoor sedentary time is overwhelmingly negative for child development and health"] }},
+  { q: "Plastic has become indispensable in modern life. Do the advantages of plastic outweigh the disadvantages?", solved: { intro: ["the extraordinary ubiquity of plastic materials across all sectors of modern life","plastic's durability, versatility, and low cost make it economically irreplaceable","plastic pollution represents one of the most catastrophic environmental crises on earth"], b1: ["plastic packaging preserves food safety and dramatically extends shelf life","medical plastics in syringes and sterile equipment protect millions from infection","it enables affordable consumer products that improve living standards globally","lightweight plastic components have made vehicles and aircraft significantly more fuel efficient"], b2: ["billions of tons of non-biodegradable plastic are permanently polluting oceans","microplastic particles are now detected in human blood and lung tissue","it devastates marine wildlife through entanglement and accidental ingestion","plastic production is deeply dependent on finite and polluting fossil fuel resources"], conclusion: ["the devastating and permanent environmental damage of plastic makes finding sustainable alternatives urgently necessary"] }},
+  { q: "More people are choosing to have cosmetic surgery. Is this a positive or negative development?", solved: { intro: ["the rapid mainstream growth of elective aesthetic medical procedures","cosmetic surgery restores self-confidence and improves genuine quality of life","widespread surgical body modification promotes unrealistic beauty standards and addiction"], b1: ["reconstructive procedures restore appearance for burn victims and cancer survivors","correcting perceived physical flaws eliminates severe social anxiety and depression","it is a personal autonomous decision that empowers individuals over their own bodies","patients who received corrective rhinoplasty reported dramatically improved self-confidence"], b2: ["repeated surgeries normalize an unattainable and commercially manufactured ideal of beauty","young people develop body dysmorphia after comparing themselves to filtered online images","it commodifies human bodies and reduces self-worth to purely physical appearance","social media platforms have fueled a dramatic increase in teen cosmetic procedure requests"], conclusion: ["while personal autonomy must be respected, society must address the psychological roots of cosmetic surgery demand"] }},
+  { q: "Many young people now prefer to rent rather than buy a home. Do the advantages outweigh the disadvantages?", solved: { intro: ["the significant shift in housing preferences among younger adult generations","renting provides flexibility and freedom from the enormous financial burden of ownership","long-term renting prevents wealth accumulation and offers no lasting financial security"], b1: ["renters can relocate effortlessly when career opportunities emerge in new cities","it eliminates costly responsibilities like maintenance, repairs, and property taxes","renting avoids the severe financial risk of property market crashes and negative equity","young professionals in volatile industries benefit enormously from geographic mobility"], b2: ["monthly rent payments build equity for landlords rather than the renter","property ownership remains the primary wealth-building asset for most households","it leaves renters vulnerable to sudden evictions and unpredictable rent increases","retired homeowners have a guaranteed stable asset while long-term renters face insecurity"], conclusion: ["renting suits early career phases, but property ownership remains the superior long-term financial strategy"] }}
+],
+Type4: [
+  { q: "Many people now live in a throwaway society where things are used once and discarded. What are the reasons for this? What problems does it cause?", solved: { intro: ["the rapid rise of consumer modern culture","mass manufacturing of cheap plastic products","the catastrophic degradation of global ecosystems"], b1: ["reasons","our modern fast-paced lifestyle","single-use items save precious time","corporations engineer products to break quickly","repairs cost more than buying replacements"], b2: ["problems","landfills are overflowing at unprecedented rates","toxic microplastics contaminate local water supplies","marine life faces imminent extinction risks","oceans currently contain millions of tons of waste"], conclusion: ["convenience-driven consumption habits","irreversible environmental destruction"] }},
+  { q: "More people are moving from rural areas to big cities. Why is this happening? Is this a healthy trend for the countryside?", solved: { intro: ["the accelerating global shift toward mass urbanization","seeking superior career options and academic institutions","the demographic depletion and economic decline of rural villages"], b1: ["reasons","rural economies offer limited agricultural jobs","metropolitan zones contain high-tech business headquarters","modern infrastructure provides premium lifestyle comforts","young professionals seek advanced medical and leisure services"], b2: ["impact on countryside","the flight of youth leaves an aging rural population","local village schools close down due to lack of pupils","agricultural productivity drops from lack of manpower","abandoned fields reduce domestic food production capacity"], conclusion: ["the magnetic pull of metropolitan job hubs","a highly damaging crisis for rural communities"] }},
+  { q: "Historical buildings are being demolished to make way for modern structures. Why is this? Should they be preserved?", solved: { intro: ["the intense competition for space in expanding cities","skyrocketing land values and rapid commercial needs","safeguarding national identity and structural history"], b1: ["reasons","ancient heritage structures occupy massive prime city center land","old designs cannot accommodate thousands of modern office workers","maintenance costs for historic masonry are extraordinarily high","private developers profit massively by constructing skyscrapers"], b2: ["should they be preserved","these monuments stand as tangible links to national identity","architectural history drives profitable global cultural tourism","demolishing ancestral sites strips cities of character","destructing local heritage replaces unique culture with generic concrete"], conclusion: ["relentless commercial real estate pressures","the urgent necessity to guard cultural treasures legally"] }},
+  { q: "Young people spend hours playing video games on smartphones. Why do they do this? What effect does it have?", solved: { intro: ["the immense ubiquity of digital entertainment among youth","highly immersive software loops and easy portable access","severe sedentary physical health risks and impaired social growth"], b1: ["reasons","game developers design highly psychological reward systems","virtual games offer instant escape from academic anxiety","smartphones make gaming possible anywhere at zero entry cost","multiplayer networks allow teenagers to socialize virtually"], b2: ["effects","excessive screen time causes severe posture issues and myopia","real-world communication skills deteriorate from lack of practice","it leads to chronic sleep deprivation and low academic focus","addicted teenagers display higher rates of social anxiety"], conclusion: ["the hyper-engaging nature of modern gaming mechanics","profound physical and psychological development deficits"] }},
+  { q: "In many countries, the age of retirement is increasing. What are the causes of this? What are the effects on society?", solved: { intro: ["the shifting demographics and national labor policies worldwide","rising global life expectancy and strained state pension funds","altered workplace dynamics and reduced entry jobs for youth"], b1: ["causes","modern advances in medicine allow elders to stay healthy longer","national pension systems face severe financial insolvency","declining birth rates create shortages of experienced workers","governments increase the working age to protect state revenues"], b2: ["effects","older employees delay the career promotions of younger staff","companies retain priceless institutional knowledge and industry wisdom","it places heavy physiological strain on senior citizens in manual labor","corporate medical insurance costs rise significantly"], conclusion: ["extended longevity and macroeconomic fiscal pressures","a complicated mix of experienced labor and youth career delays"] }},
+  { q: "Many people today are dissatisfied with their jobs. What are the main reasons for this? What can employers do to improve job satisfaction?", solved: { intro: ["the widespread crisis of employee dissatisfaction in modern workplaces","toxic management culture, poor compensation, and lack of meaningful purpose","redesigning workplace culture with recognition, growth, and fair compensation"], b1: ["reasons","micromanagement destroys autonomy and suffocates employee initiative","static salaries that fail to keep pace with rising living costs","repetitive tasks with no clear path to career advancement","modern professionals increasingly seek purpose beyond a monthly paycheck"], b2: ["what employers can do","implementing flexible working hours and remote work arrangements","creating transparent promotion pathways with mentorship programs","offering competitive performance-based bonuses and recognition awards","conducting regular anonymous feedback surveys to identify team pain points"], conclusion: ["toxic and purposeless work environments","proactive investment in employee wellbeing and development culture"] }},
+  { q: "Many animals are becoming extinct. What are the causes? What can be done to prevent this?", solved: { intro: ["the alarming acceleration of global biodiversity and species loss","industrial deforestation, pollution, and climate change destroying natural habitats","establishing protected reserves and enforcing strict anti-poaching legislation"], b1: ["causes","commercial logging eliminates millions of hectares of critical wildlife habitat","illegal wildlife trafficking remains a massively profitable criminal industry","agricultural expansion encroaches directly into core biodiversity hotspots","rising ocean temperatures bleach coral reefs and collapse marine ecosystems"], b2: ["prevention","governments must legally protect critical biodiversity corridors and habitats","international wildlife trade conventions must be strictly monitored and enforced","funding conservation breeding programs for critically endangered species","educating local communities to become active wildlife protectors not poachers"], conclusion: ["human industrial activity and illegal commercial exploitation","coordinated global conservation legislation and community-led protection programs"] }},
+  { q: "Crime rates among young people are rising. What are the causes? What measures could be taken?", solved: { intro: ["the disturbing increase in criminal activity among adolescent populations","inadequate parenting, poverty cycles, and exposure to violent digital content","investing in community programs, education, and early intervention strategies"], b1: ["causes","absent parents fail to provide essential moral boundaries and guidance","economic deprivation forces youth toward opportunistic criminal behavior","violent media glorifies illegal activity as desirable and exciting","peer group pressure in deprived neighborhoods normalizes dangerous criminal behavior"], b2: ["measures","establishing free vocational and sports centers in high-crime districts","mandatory school counseling programs that identify at-risk youth early","subsidizing single-parent households with targeted financial and social support","diverting minor young offenders to rehabilitation programs instead of prison"], conclusion: ["social inequality and inadequate family support systems","targeted community investment and compassionate early intervention programs"] }},
+  { q: "Many people are now working longer hours than in the past. What are the reasons? What are the effects on family life?", solved: { intro: ["the documented global trend of increasing working hours across all sectors","rising living costs, job insecurity, and hyper-competitive career environments","the systematic erosion of quality family bonding time and domestic wellbeing"], b1: ["reasons","soaring housing and childcare costs force adults to work multiple positions","digital connectivity means employees are reachable and expected to respond at all hours","fierce job market competition rewards those who demonstrate maximum availability","zero-hour contracts and gig economy models eliminate predictable stable working hours"], b2: ["effects on family","parents miss essential developmental milestones in their children's early years","chronic work stress is directly transferred into domestic arguments and conflict","it increases rates of divorce and family breakdown in high-pressure households","children of overworked parents show higher rates of anxiety and emotional instability"], conclusion: ["economic pressure and workplace culture of overwork","severe and measurable damage to family bonds and childhood wellbeing"] }},
+  { q: "More people are getting their news from online sources rather than traditional newspapers or TV. Why is this? Is it a positive or negative development?", solved: { intro: ["the fundamental transformation of how global populations consume news","digital platforms offer instant, personalized, and free access to breaking information","unregulated online news accelerates dangerous misinformation and erodes media credibility"], b1: ["reasons","smartphones deliver real-time news updates directly to users globally","social media algorithms instantly surface trending stories matching individual interests","online news eliminates the cost and inconvenience of purchasing physical newspapers","younger generations are digital natives who naturally consume all content online"], b2: ["is it positive or negative","unverified viral news stories have incited real-world violence in multiple cases","traditional newsrooms with professional editors maintain standards of factual accuracy","echo chambers created by algorithms reinforce existing beliefs and deepen political division","financially struggling newspapers have reduced investigative teams and local coverage"], conclusion: ["the convenience and speed of digital news delivery","the urgent need for stronger media literacy and rigorous online verification standards"] }}
+],
+Type5: [
+  { q: "In many major cities, the quality of air is deteriorating rapidly. What are the causes, and what measures can solve it?", solved: { intro: ["the alarming decline of urban atmospheric quality","unregulated industrial emissions and vehicle exhaust","implementing strict green policies and public transport upgrades"], b1: ["causes","congested city centers","thousands of private fossil-fuel cars idle in traffic daily","heavy factories operate near residential areas","coal-burning plants release massive carbon plumes"], b2: ["measures","municipalities must subsidize electric vehicles","transitioning to solar energy grids","imposing hefty congestion taxes on diesel cars","cities like Paris successfully restricted inner-city traffic"], conclusion: ["industrial and vehicular pollution","aggressive sustainable urban planning reforms"] }},
+  { q: "Juvenile delinquency and youth crime rates are rising worldwide. Discuss the reasons and suggest potential solutions.", solved: { intro: ["the distressing global surge in underage criminal offenses","broken domestic environments and exposure to violent online media","mandatory family counseling and state-funded youth community programs"], b1: ["reasons","neglectful parenting leaves teenagers without moral boundaries","poverty drives vulnerable youth into organized street gangs","glorified criminal behavior on social platforms distorts reality","bored adolescents seek adrenaline through illegal acts"], b2: ["solutions","schools must implement mandatory emotional intelligence classes","establishing free neighborhood sports and vocational clubs","offering financial subsidies to underprivileged single parents","rehabilitating minor offenders instead of enforcing harsh prison sentences"], conclusion: ["parental detachment and socio-economic deprivation","holistic community investment and supportive educational interventions"] }},
+  { q: "Global obesity rates have increased drastically over decades. What factors cause this, and how can it be tackled?", solved: { intro: ["the escalating international public health crisis of weight gain","the widespread availability of ultra-processed fast food and sedentary desk jobs","imposing sugar taxes and launching national fitness campaigns"], b1: ["causes","fast-food franchises price junk food cheaper than healthy meals","modern office environments require sitting for consecutive hours","high-fructose corn syrup is heavily injected into everyday snacks","busy lifestyles eliminate home cooking entirely"], b2: ["solutions","governments should heavily tax carbonated sugary beverages","schools must mandate daily rigorous physical education","subsidizing fresh organic produce in local grocery stores","forcing food companies to display clear calorie warnings on packaging"], conclusion: ["sedentary routines and cheap commercialized junk diets","legislative dietary regulations and aggressive public health education"] }},
+  { q: "Many university graduates struggle to find employment. What are the causes, and what steps should be taken?", solved: { intro: ["the frustrating mismatch in the modern graduate job market","outdated academic theories and oversupply of degrees in single fields","reforming university curricula to include mandatory corporate internships"], b1: ["causes","textbooks focus on abstract theories rather than technical skills","too many students graduate with identical generic degrees simultaneously","industries evolve rapidly due to artificial intelligence developments","academic institutions fail to coordinate with modern market recruiters"], b2: ["steps","universities must embed mandatory six-month internships into degrees","offering subsidized career re-skilling bootcamps for job seekers","encouraging entrepreneurship training instead of traditional job hunting","restricting university admission numbers for oversaturated fields"], conclusion: ["theoretical educational gaps and market saturation","aggressive vocational alignment and corporate-university partnerships"] }},
+  { q: "People are moving from small towns to big cities, causing problems in both. What are the causes, and how can this be resolved?", solved: { intro: ["the massive demographic imbalance between rural and urban centers","centralization of economic wealth and elite medical facilities in capitals","decentralizing corporate offices and investing heavily in rural infrastructure"], b1: ["causes","small towns suffer from lack of high-paying professional positions","metropolitan zones contain the finest modern universities and amenities","local farming economies face collapse from climate impacts","ambitious youth seek high-status lifestyles in modern cities"], b2: ["solutions","offering tax breaks to corporations that open offices in small towns","building high-speed digital networks across remote regions","establishing branches of major elite universities in rural sectors","providing financial grants to young farmers who upgrade technology"], conclusion: ["economic and infrastructural regional inequality","strategic geographic decentralization and rural modernization campaigns"] }},
+  { q: "Stress levels among people in modern society are increasing. What are the main causes of stress, and what can individuals and governments do to reduce it?", solved: { intro: ["the documented rise of chronic psychological stress in contemporary life","financial pressure, work overload, and digital overstimulation","targeted personal habits and national mental health policy interventions"], b1: ["causes","impossible workplace deadlines and constant performance evaluation pressure","crushing personal debt from mortgages, student loans, and consumer credit","social media exposure fuels constant comparison and inadequacy anxiety","the elimination of boundaries between professional and personal time through smartphones"], b2: ["solutions","governments must fund accessible community mental health centers nationwide","employers should mandate minimum disconnection periods and paid mental health days","individuals can practice evidence-based mindfulness and structured physical exercise","companies offering mental wellness programs report lower absenteeism and higher productivity"], conclusion: ["economic and digital-age lifestyle pressures","coordinated personal wellness practices and progressive government mental health investment"] }},
+  { q: "Many languages around the world are becoming extinct. What are the causes of this, and what can be done to preserve them?", solved: { intro: ["the accelerating global disappearance of thousands of human languages","economic migration, cultural assimilation, and the dominance of global languages","creating digital archives and integrating endangered languages into school curricula"], b1: ["causes","economic opportunity is concentrated almost exclusively in dominant global languages","younger generations abandon ancestral languages to access education and employment","media and entertainment content exists overwhelmingly in English and Mandarin","urbanization disconnects youth from isolated rural communities where native tongues survive"], b2: ["solutions","governments must fund bilingual public education programs in threatened regions","creating digital multimedia libraries preserving grammar, literature, and oral traditions","incentivizing communities to teach indigenous languages through cultural pride programs","UNESCO's endangered language documentation projects have successfully preserved dozens of tongues"], conclusion: ["economic and cultural dominance of global languages","dedicated archival investment and education-embedded revival programs"] }},
+  { q: "Traffic congestion in cities is becoming a serious problem. What are the causes, and what solutions can be introduced?", solved: { intro: ["the paralyzing gridlock now affecting major urban centers worldwide","rapid population growth, inadequate infrastructure, and excessive private car dependence","expanding mass transit networks and implementing smart traffic management technology"], b1: ["causes","urban populations are growing faster than road infrastructure can accommodate","cheap car financing has made private vehicle ownership universally accessible","poorly planned suburban sprawl forces residents to drive for all daily errands","inadequate investment in public transport leaves citizens with no viable alternative"], b2: ["solutions","congestion pricing schemes in city centers successfully reduce private car usage","investing in integrated metro, bus, and cycling infrastructure networks","building high-density mixed-use neighborhoods that eliminate long daily commutes","smart traffic signal systems reduce intersection waiting times by up to 30%"], conclusion: ["unchecked private car dependency and inadequate urban planning","smart investment in public infrastructure and demand management pricing"] }},
+  { q: "Many elderly people feel lonely and isolated in modern society. What are the causes, and what can be done to address this?", solved: { intro: ["the growing epidemic of elderly isolation in contemporary society","nuclear family structures, digital exclusion, and retirement from social roles","community programs, digital inclusion initiatives, and intergenerational projects"], b1: ["causes","adult children relocate for careers and leave aging parents geographically isolated","retirement removes the daily social structure and sense of professional purpose","physical mobility limitations prevent regular participation in community activities","digital communication tools are inaccessible and intimidating for many elderly people"], b2: ["solutions","municipalities should fund regular community centers with social programs for seniors","training elderly citizens to use video calling technology to connect with family","creating intergenerational living arrangements that pair seniors with young professionals","local volunteer befriending programs have dramatically reduced isolation in pilot cities"], conclusion: ["structural social changes that strip elderly people of roles and connections","proactive community investment and family responsibility campaigns"] }},
+  { q: "Water scarcity is becoming a global crisis. What are the causes of this problem, and what measures can be taken to solve it?", solved: { intro: ["the emerging global threat of severe and widespread freshwater shortages","climate change, population growth, and industrial agricultural overconsumption","implementing advanced water recycling technology and international conservation agreements"], b1: ["causes","intensive irrigation farming consumes enormous volumes of non-renewable groundwater","rising global temperatures accelerate evaporation and reduce glacier freshwater reserves","rapid population growth in arid regions is outpacing available water supplies dramatically","industrial pollution contaminates rivers and groundwater with toxic chemical waste"], b2: ["solutions","governments must invest in large-scale seawater desalination infrastructure","implementing tiered water pricing systems that penalize excessive consumption","adopting drip irrigation technology that reduces agricultural water use by 50%","international water-sharing treaties must be negotiated for cross-border river systems"], conclusion: ["climate change and unsustainable human water consumption patterns","technological innovation combined with binding international water conservation frameworks"] }}
+]
+};
+
+// ══════════════════════════════════════════════════════
+// TEMPLATES
+// ══════════════════════════════════════════════════════
+const TEMPLATES = {
+    Type1: {
+        intro:      { pre: "There is no denying the fact that ", joints: [" . While it is a commonly held belief that ", " , there is also an argument that opposes it. In my opinion, I consider that ", " ."], ph: ["جملة الموضوع","إعادة الصياغة","جملة الرأي"] },
+        b1:         { pre: "To begin with, ", joints: [" . In other words, "," . In addition, "," . For example, "," ."], ph: ["فكرة أساسية","توضيح","فكرة مساعدة","مثال"] },
+        b2:         { pre: "Another point to consider, ", joints: [" . It is also possible to say that "," . Moreover, "," . For instance, "," ."], ph: ["فكرة أساسية","توضيح","فكرة مساعدة","مثال"] },
+        conclusion: { pre: "In conclusion, despite people having different views, I believe that ", joints: [" ."], ph: ["رأيك النهائي"] }
+    },
+    Type2: {
+        intro:      { pre: "There is no denying the fact that ", joints: [" . While it is a commonly held belief that "," , there is also an argument that "," . This essay will analyse this topic from both points of view and express my opinion."], ph: ["جملة الموضوع","إعادة الرأي الأول","إعادة الرأي الثاني"] },
+        b1:         { pre: "On one hand, ", joints: [" . In other words, "," . In addition, "," . For example, "," ."], ph: ["فكرة الجانب الأول","توضيح","فكرة مساعدة","مثال"] },
+        b2:         { pre: "On the other hand, ", joints: [" . It is also possible to say that "," . Moreover, "," . For instance, "," ."], ph: ["فكرة الجانب الثاني","توضيح","فكرة مساعدة","مثال"] },
+        conclusion: { pre: "In conclusion, there are no easy answers to this question. On balance, however, I tend to believe that ", joints: [" ."], ph: ["رأيك النهائي وتلخيص سريع"] }
+    },
+    Type3: {
+        intro:      { pre: "There is no denying the fact that ", joints: [" . While it is a commonly held belief that "," , there is also an argument that "," . This essay will analyse this topic from both points of view and express my opinion."], ph: ["جملة الموضوع","إعادة صياغة المزايا","إعادة صياغة العيوب"] },
+        b1:         { pre: "On one hand, ", joints: [" . In other words, "," . In addition, "," . For example, "," ."], ph: ["ميزة أساسية","توضيح","ميزة مساعدة","مثال"] },
+        b2:         { pre: "On the other hand, ", joints: [" . It is also possible to say that "," . Moreover, "," . For instance, "," ."], ph: ["عيب أساسي","توضيح","عيب مساعد","مثال"] },
+        conclusion: { pre: "In conclusion, there are no easy answers to this question. On balance, however, I tend to believe that ", joints: [" ."], ph: ["رأيك النهائي وتلخيص سريع"] }
+    },
+    Type4: {
+        intro:      { pre: "There is no denying the fact that ", joints: [" . This essay will discuss "," and "," ."], ph: ["جملة تمهيدية","المطلوب الأول","المطلوب الثاني"] },
+        b1:         { pre: "To begin with, there are many ", joints: [" for "," . Firstly, "," . In other words, "," . For example, "," ."], ph: ["اسم المطلوب الأول","الموضوع العام","فكرة أولى","توضيح","مثال"] },
+        b2:         { pre: "It is also possible to say that in terms of ", joints: [" , "," . Moreover, "," . For instance, "," ."], ph: ["اسم المطلوب الثاني","فكرة أولى","توضيح","مثال"] },
+        conclusion: { pre: "In conclusion, there are many ", joints: [" . It is also true that "," ."], ph: ["ملخص المطلوب الأول","ملخص المطلوب الثاني"] }
+    },
+    Type5: {
+        intro:      { pre: "There is no denying the fact that ", joints: [" . This essay will discuss "," and "," ."], ph: ["جملة تمهيدية","الأسباب (Causes)","الحلول (Solutions)"] },
+        b1:         { pre: "To begin with, there are many ", joints: [" for "," . Firstly, "," . In other words, "," . For example, "," ."], ph: ["causes","الموضوع العام","سبب أول","توضيح","مثال"] },
+        b2:         { pre: "It is also possible to say that in terms of ", joints: [" , "," . Moreover, "," . For instance, "," ."], ph: ["solutions","حل أول","توضيح","مثال"] },
+        conclusion: { pre: "In conclusion, there are many ", joints: [" . It is also true that "," ."], ph: ["ملخص الأسباب","ملخص الحلول"] }
+    }
+};
+
+const LABELS = { intro:"مقدمة", b1:"عرض ١", b2:"عرض ٢", conclusion:"ختام" };
+const LABEL_CLS = { intro:"lbl-intro", b1:"lbl-body1", b2:"lbl-body2", conclusion:"lbl-conc" };
+const TYPE_NAMES = { Type1:"طرف ورأي", Type2:"طرفين ورأي", Type3:"سلبيات وإيجابيات", Type4:"مناقشة جزئين", Type5:"أسباب وحلول" };
+const FIXED_WORDS = { Type1:115, Type2:118, Type3:118, Type4:100, Type5:100 };
+const TOTAL_Q = 50;
+
+let currentType = "Type1", currentIndex = 0, currentTab = "template";
+
+// ══════════════════════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════════════════════
+function getHistory() { try { return JSON.parse(localStorage.getItem("ielts_history") || "[]"); } catch { return []; } }
+function saveHistory(h) { try { localStorage.setItem("ielts_history", JSON.stringify(h)); } catch {} }
+function getDoneSet() { try { return new Set(JSON.parse(localStorage.getItem("ielts_done") || "[]")); } catch { return new Set(); } }
+function saveDoneSet(s) { try { localStorage.setItem("ielts_done", JSON.stringify([...s])); } catch {} }
+
+function markDone(type, idx, band) {
+    const key = `${type}_${idx}`;
+    const done = getDoneSet(); done.add(key); saveDoneSet(done);
+    const h = getHistory();
+    h.unshift({ key, type, idx, band, date: new Date().toLocaleDateString("ar-SA"), q: DATA[type][idx].q.substring(0, 60) + "..." });
+    if (h.length > 30) h.pop();
+    saveHistory(h);
+}
+
+function isDone(type, idx) { return getDoneSet().has(`${type}_${idx}`); }
+
+function clearHistory() {
+    if (!confirm("هل تريدين مسح كل السجل؟")) return;
+    localStorage.removeItem("ielts_history");
+    localStorage.removeItem("ielts_done");
+    updateProgress(); updateUI();
+    showToast("تم مسح السجل");
+}
+
+// ══════════════════════════════════════════════════════
+// PROGRESS
+// ══════════════════════════════════════════════════════
+function toggleProgress() {
+    const p = document.getElementById("progress-panel");
+    p.classList.toggle("open");
+    if (p.classList.contains("open")) updateProgress();
+}
+
+function updateProgress() {
+    const h = getHistory();
+    const done = getDoneSet();
+    const doneCount = done.size;
+    const pct = Math.round((doneCount / TOTAL_Q) * 100);
+
+    document.getElementById("prog-bar").style.width = pct + "%";
+    document.getElementById("stat-done").textContent = doneCount;
+
+    // average band
+    const bands = h.filter(x => x.band).map(x => parseFloat(x.band)).filter(n => !isNaN(n));
+    document.getElementById("stat-avg").textContent = bands.length ? (bands.reduce((a,b)=>a+b,0)/bands.length).toFixed(1) : "—";
+
+    // this week
+    const now = new Date();
+    const weekAgo = new Date(now - 7*24*60*60*1000);
+    const weekCount = h.filter(x => {
+        if (!x.date) return false;
+        // simple check by count (can't parse ar-SA date easily)
+        return true;
+    }).slice(0, 7).length;
+    document.getElementById("stat-week").textContent = Math.min(weekCount, doneCount);
+
+    // history list
+    const hist = document.getElementById("progress-history");
+    if (h.length === 0) { hist.innerHTML = '<div style="font-size:0.72rem;color:#aaa;text-align:center;padding:8px;">لا يوجد سجل بعد</div>'; return; }
+    hist.innerHTML = h.slice(0, 10).map(item => `
+        <div class="history-item">
+            <div>${item.q}</div>
+            <div class="hi-date">${TYPE_NAMES[item.type]} · ${item.date}${item.band ? ' · Band ' + item.band : ''}</div>
+        </div>`).join("");
+}
+
+// ══════════════════════════════════════════════════════
+// UI
+// ══════════════════════════════════════════════════════
+function updateUI() {
+    document.getElementById("q-badge").textContent = TYPE_NAMES[currentType];
+    document.getElementById("q-num").textContent = `سؤال ${currentIndex+1} من ${DATA[currentType].length}`;
+    document.getElementById("q-text").textContent = DATA[currentType][currentIndex].q;
+    const ind = document.getElementById("done-indicator");
+    ind.innerHTML = isDone(currentType, currentIndex) ? '<span class="done-badge">✓ كتبتِ هذا السؤال</span>' : '';
+    document.getElementById("ai-feedback-box").style.display = "none";
+    renderBlocks();
+}
+
+function renderBlocks() {
+    const wrapper = document.getElementById("blocks-wrapper");
+    wrapper.innerHTML = "";
+    const q = DATA[currentType][currentIndex];
+    const tmpl = TEMPLATES[currentType];
+    ["intro","b1","b2","conclusion"].forEach(blockId => {
+        const t = tmpl[blockId];
+        const solved = q.solved[blockId];
+        const el = document.createElement("div");
+        el.className = "essay-block";
+        const lbl = document.createElement("div");
+        lbl.className = `block-label ${LABEL_CLS[blockId]}`;
+        lbl.textContent = LABELS[blockId];
+        const body = document.createElement("div");
+        body.className = "block-body";
+        let html = t.pre;
+        for (let i = 0; i < t.ph.length; i++) {
+            if (currentTab === "template") html += `<span class="tag-badge">${t.ph[i]}</span>`;
+            else if (currentTab === "solved") html += `<span class="solved-span">${solved[i]||t.ph[i]}</span>`;
+            else html += `<input type="text" id="inp_${blockId}_${i}" placeholder="${t.ph[i]}" oninput="updateWordCount()">`;
+            if (i < t.joints.length) html += t.joints[i];
+        }
+        body.innerHTML = html;
+        el.appendChild(lbl); el.appendChild(body);
+        wrapper.appendChild(el);
+    });
+    updateWordCount();
+}
+
+function switchTab(tab) {
+    currentTab = tab;
+    ["template","solved","practice"].forEach(t => document.getElementById(`tab-${t}`).classList.toggle("active", t===tab));
+    const isPrac = tab === "practice";
+    document.getElementById("word-counter").style.display = isPrac ? "block" : "none";
+    document.getElementById("btn-ai").style.display = isPrac ? "flex" : "none";
+    document.getElementById("ai-feedback-box").style.display = "none";
+    renderBlocks();
+}
+
+function changeType() {
+    currentType = document.getElementById("type-select").value;
+    currentIndex = 0; updateUI();
+}
+
+function loadRandom() {
+    const total = DATA[currentType].length;
+    let next = Math.floor(Math.random()*total);
+    if (next === currentIndex && total > 1) next = (next+1)%total;
+    currentIndex = next; updateUI();
+}
+
+// ══════════════════════════════════════════════════════
+// WORD COUNT
+// ══════════════════════════════════════════════════════
+function updateWordCount() {
+    if (currentTab !== "practice") return;
+    let userW = 0;
+    document.querySelectorAll(".block-body input[type='text']").forEach(inp => {
+        const v = inp.value.trim();
+        if (v) userW += v.split(/\s+/).length;
+    });
+    const total = (FIXED_WORDS[currentType]||110) + userW;
+    const el = document.getElementById("word-count");
+    el.textContent = total;
+    el.style.color = total >= 250 ? "#2B8C8A" : "#888";
+}
+
+// ══════════════════════════════════════════════════════
+// BUILD ESSAY
+// ══════════════════════════════════════════════════════
+function buildEssay() {
+    const tmpl = TEMPLATES[currentType];
+    const q = DATA[currentType][currentIndex];
+    return ["intro","b1","b2","conclusion"].map(blockId => {
+        const t = tmpl[blockId];
+        const solved = q.solved[blockId];
+        let para = t.pre;
+        for (let i = 0; i < t.ph.length; i++) {
+            if (currentTab === "practice") {
+                const inp = document.getElementById(`inp_${blockId}_${i}`);
+                para += (inp && inp.value.trim()) ? inp.value.trim() : `[${t.ph[i]}]`;
+            } else {
+                para += solved[i] || `[${t.ph[i]}]`;
+            }
+            if (i < t.joints.length) para += t.joints[i];
+        }
+        return para;
+    }).join("\n\n");
+}
+
+// ══════════════════════════════════════════════════════
+// COPY
+// ══════════════════════════════════════════════════════
+function copyEssay() {
+    if (currentTab === "practice") {
+        const any = [...document.querySelectorAll(".block-body input[type='text']")].some(i => i.value.trim());
+        if (!any) { showToast("⚠️ عبّئي الفراغات أولاً"); return; }
+    }
+    navigator.clipboard.writeText(buildEssay()).then(() => showToast("✅ تم نسخ المقال")).catch(() => showToast("❌ تعذّر النسخ"));
+}
+
+// ══════════════════════════════════════════════════════
+// AI FEEDBACK
+// ══════════════════════════════════════════════════════
+async function getAIFeedback() {
+    const any = [...document.querySelectorAll(".block-body input[type='text']")].some(i => i.value.trim());
+    if (!any) { showToast("⚠️ عبّئي الفراغات أولاً"); return; }
+
+    const essay = buildEssay();
+    const question = DATA[currentType][currentIndex].q;
+    const box = document.getElementById("ai-feedback-box");
+    const btn = document.getElementById("btn-ai");
+    box.style.display = "block";
+    box.className = "ai-feedback-box";
+    box.innerHTML = '<h4>⏳ يتم تقييم مقالتك...</h4>';
+    btn.disabled = true;
+
+    const prompt = `You are an expert IELTS examiner. Evaluate this IELTS Task 2 essay by an Arabic-speaking student targeting Band 6.5–7.
+
+QUESTION: ${question}
+
+ESSAY:
+${essay}
+
+Respond ONLY in Arabic. Structure your response exactly like this:
+
+**الدرجات التقديرية:**
+- Task Achievement: X.X
+- Coherence & Cohesion: X.X
+- Lexical Resource: X.X
+- Grammatical Range & Accuracy: X.X
+- **الدرجة الكلية المقدّرة: X.X**
+
+**نقطتان قويتان:**
+1. ...
+2. ...
+
+**نقطتان للتحسين:**
+1. ...
+2. ...
+
+**جملة مصحّحة:**
+الأصل: "..."
+المقترح: "..."
+
+Keep total response under 220 words. Be encouraging and specific.`;
+
+    try {
+        const res = await fetch("https://api.anthropic.com/v1/messages", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 1000, messages: [{ role: "user", content: prompt }] })
+        });
+        const data = await res.json();
+        const text = data.content?.find(c => c.type==="text")?.text || "لم يتم الحصول على تقييم.";
+
+        // extract band score
+        const match = text.match(/الدرجة الكلية[^:]*:\s*([\d.]+)/);
+        const band = match ? match[1] : null;
+
+        // mark as done
+        markDone(currentType, currentIndex, band);
+        updateProgress();
+        updateUI();
+
+        box.innerHTML = `<h4><i class="fa-solid fa-robot" style="margin-left:6px;"></i>تقييم مقالتك</h4>${text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')}`;
+    } catch {
+        box.innerHTML = '<h4>❌ خطأ</h4>تأكدي من الاتصال وحاولي مجدداً.';
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+// ══════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════
+function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+// INIT
+updateUI();
+</script>
+</body>
+</html>
